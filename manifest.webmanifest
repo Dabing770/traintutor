@@ -1,0 +1,16 @@
+{
+  "name": "训练助手",
+  "short_name": "训练助手",
+  "description": "根据苹果健康数据和训练记录，用 DeepSeek 给出训练建议。",
+  "start_url": "./#today",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f3ef",
+  "theme_color": "#e4572e",
+  "lang": "zh-CN",
+  "icons": [
+    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

@@ -1,0 +1,11 @@
+# 不要把健康数据、备份和密钥提交到仓库
+*.zip
+export*.xml
+导出*.xml
+apple_health_export/
+训练助手备份*.json
+.env
+.DS_Store
+Thumbs.db
+.claude/
+health*.json
