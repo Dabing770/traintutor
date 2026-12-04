@@ -124,7 +124,7 @@ function onboarding(health, log) {
     <h3>开始使用</h3>
     <ol>
       <li>到 <a href="#settings" data-go="settings">设置</a> 填一次 DeepSeek 密钥，以后打开就能直接用。顺便填一下目标和每周想练几天。</li>
-      <li>${health ? '健康数据已导入 ✓' : `到 <a href="#data" data-go="data">数据</a> 导入苹果健康的导出文件（可选，但建议导入）。`}</li>
+      <li>${health ? '健康数据已导入 ✓' : `按 <a href="#guide" data-go="guide">这个说明</a> 做一个 iPhone 快捷指令，点一下就同步睡眠和心率（也可以到 <a href="#data" data-go="data">数据</a> 导入导出文件）。`}</li>
       <li>${log.length ? '已有训练记录 ✓' : `每次练完在 <a href="#log" data-go="log">记录</a> 里记一下练了什么，建议会越来越准。`}</li>
     </ol>
   </div>`

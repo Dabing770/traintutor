@@ -241,6 +241,20 @@ table.days { border-collapse: collapse; width: 100%; font-size: 13.5px; white-sp
 table.days th { text-align: left; color: var(--muted); font-weight: 600; padding: 6px 6px; border-bottom: 1px solid var(--line); }
 table.days td { padding: 6px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
 
+/* ---------- 快捷指令 ---------- */
+.manual { margin-top: 8px; }
+.manual summary { cursor: pointer; padding: 4px 0; }
+.manual textarea { margin: 8px 0; font-size: 13px; font-family: ui-monospace, Menlo, Consolas, monospace; }
+.guide ol, .guide ul { margin: 0; padding-left: 22px; }
+.guide li { margin: 6px 0; }
+.guide pre { background: var(--bg); border-radius: 10px; padding: 10px 12px; margin: 8px 0 4px; font: 14px/1.7 ui-monospace, Menlo, Consolas, "PingFang SC", monospace; white-space: pre-wrap; word-break: break-word; }
+.token { display: inline-block; background: #2f6fde; color: #fff; border-radius: 6px; padding: 0 7px; font-family: var(--font); font-size: 13.5px; line-height: 1.6; }
+.guide pre .note { color: var(--muted); font-size: 12px; font-family: var(--font); }
+.copyrow { display: flex; gap: 8px; align-items: center; margin: 6px 0; }
+.copyrow code { flex: 1; min-width: 0; background: var(--bg); border-radius: 8px; padding: 8px 10px; font-size: 13px; word-break: break-all; }
+.warn-card { border-color: var(--warn); background: var(--warn-soft); }
+a.button { text-decoration: none; }
+
 /* ---------- 设置 ---------- */
 .keyrow { display: flex; gap: 8px; margin-bottom: 10px; }
 .keyrow input { flex: 1; font-family: ui-monospace, Menlo, Consolas, monospace; }

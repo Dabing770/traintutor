@@ -331,7 +331,7 @@ const minutes = (segs, stage) => segs.reduce((m, [s, e, st]) => (st === stage ? 
  * 一晚有多个来源（手表、AutoSleep 等）时：优先用有睡眠阶段（核心/深睡/REM）的来源，
  * 其次用“睡着”时间最长的。相隔不到 1 小时的睡眠片段连成一段，最长的一段是夜间主睡眠，其余算小睡。
  */
-function summarizeNight(bySrc) {
+export function summarizeNight(bySrc) {
   let best = null
   let bestScore = -1
   for (const segs of bySrc.values()) {

@@ -2,15 +2,34 @@
 import { esc, shortDate, fmtMin, toast } from '../util.js'
 import { getHealth, saveHealth } from '../store.js'
 import { recentDays, workoutName, healthSummary } from '../metrics.js'
+import { importShortcutText } from '../sync.js'
+import { keepNewer } from '../lib/shortcut.js'
 
 let worker = null
 
 export function render(root, ctx) {
   const h = getHealth()
+  const synced = h && h.meta.syncedAt ? new Date(h.meta.syncedAt) : null
   root.innerHTML = `
     <h2 class="page">健康数据</h2>
+    <div class="card ${ctx.pasteMode ? 'intro' : ''}" id="sc">
+      <h3>用快捷指令同步 <small>推荐</small></h3>
+      <p class="muted small">做一个 iPhone「快捷指令」，点一下就把最近的睡眠、HRV、静息心率和体重直接送到这里，不用导出文件。</p>
+      ${synced ? `<p class="small">上次同步：<b>${synced.getMonth() + 1}-${synced.getDate()} ${synced.toTimeString().slice(0, 5)}</b></p>` : ''}
+      <div class="actions">
+        <a class="button secondary" href="#guide" data-go="guide">怎么设置快捷指令</a>
+        <button type="button" class="${ctx.pasteMode ? 'primary' : 'ghost'}" id="paste">从剪贴板导入</button>
+      </div>
+      <details class="manual">
+        <summary class="small muted">手动粘贴</summary>
+        <textarea id="pastebox" rows="4" placeholder="把快捷指令生成的文字粘贴到这里"></textarea>
+        <button type="button" class="ghost small-btn" id="pastego">导入粘贴的文字</button>
+      </details>
+      <p class="error hidden" id="scerror"></p>
+    </div>
     <div class="card">
-      <h3>${h ? '重新导入' : '导入苹果健康数据'}</h3>
+      <h3>${h ? '导入完整导出文件' : '导入苹果健康导出文件'}</h3>
+      <p class="muted small">快捷指令读不到运动记录、步数。偶尔导入一次完整导出，可以补上这些。</p>
       <ol class="steps">
         <li>iPhone 打开「健康」App → 右上角头像 → <b>导出所有健康数据</b>。</li>
         <li>等它打包好（可能要几分钟），选「存储到文件」。</li>
@@ -39,6 +58,34 @@ export function render(root, ctx) {
     const f = e.dataTransfer.files[0]
     if (f) run(f, root, ctx)
   })
+  // ---- 快捷指令 ----
+  const scErr = root.querySelector('#scerror')
+  const doImport = (text) => {
+    scErr.classList.add('hidden')
+    try {
+      toast(importShortcutText(text), 3500)
+      ctx.render()
+    } catch (e) {
+      scErr.textContent = e.message
+      scErr.classList.remove('hidden')
+    }
+  }
+  root.querySelector('#paste').addEventListener('click', async () => {
+    let text = ''
+    try {
+      text = await navigator.clipboard.readText()
+    } catch (e) {
+      scErr.textContent = '浏览器不让读取剪贴板。请展开下面的「手动粘贴」，长按输入框粘贴。'
+      scErr.classList.remove('hidden')
+      root.querySelector('details.manual').open = true
+      return
+    }
+    if (!text.trim()) { scErr.textContent = '剪贴板是空的。请先运行快捷指令。'; scErr.classList.remove('hidden'); return }
+    doImport(text)
+  })
+  root.querySelector('#pastego').addEventListener('click', () => doImport(root.querySelector('#pastebox').value))
+  for (const a of root.querySelectorAll('[data-go]')) a.addEventListener('click', (e) => { e.preventDefault(); ctx.go(a.dataset.go) })
+
   const clear = root.querySelector('#clear')
   if (clear) clear.addEventListener('click', () => {
     if (!confirm('清除已导入的健康数据？训练记录不受影响。')) return
@@ -67,7 +114,7 @@ function run(file, root, ctx) {
     } else if (m.kind === 'done') {
       worker.terminate()
       worker = null
-      if (!saveHealth(m.data)) {
+      if (!saveHealth(keepNewer(m.data, getHealth()))) {
         showErr('解析完成，但浏览器存储空间不够，没能保存。')
         return
       }
@@ -110,8 +157,8 @@ function summaryHtml(h, today) {
     <div class="card">
       <h3>已导入 <small>${s.stale ? `<span class="warn-text">${s.age} 天前的数据</span>` : ''}</small></h3>
       <dl class="meta">
-        <dt>文件</dt><dd>${esc(m.fileName || '—')}</dd>
-        <dt>导出时间</dt><dd>${esc(m.exportDate || '—')}</dd>
+        ${m.fileName ? `<dt>导出文件</dt><dd>${esc(m.fileName)}</dd><dt>导出时间</dt><dd>${esc(m.exportDate || '—')}</dd>` : ''}
+        ${m.syncedAt ? `<dt>快捷指令</dt><dd>${(() => { const d = new Date(m.syncedAt); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()} ${d.toTimeString().slice(0, 5)}` })()}</dd>` : ''}
         <dt>保留范围</dt><dd>${esc(m.from || '—')} 至 ${esc(m.to || '—')}</dd>
         <dt>运动记录</dt><dd>${h.workouts.length} 次</dd>
         ${latest.length ? `<dt>最新</dt><dd>${latest.join('<br>')}</dd>` : ''}
